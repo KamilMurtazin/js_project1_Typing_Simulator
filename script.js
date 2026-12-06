@@ -89,10 +89,14 @@ const fetchInitialTask = async () => {
         const data = await response.json();
 
         tasks.push({ text: `Задача с сервера: ${data.title}`, completed: false });
+    } catch (error) {
+        console.log('Сервер не ответил, включаем локальный режим');
+        // Если fetch упал (из-за CORS или нет интернета), добавляем задачу вручную
+        tasks.push({ text: "Задача с сервера (локальный режим)", completed: false });
+    } finally {
+        // Этот блок выполнится В ЛЮБОМ СЛУЧАЕ (и если успех, и если ошибка)
         saveTasks();
         renderTasks();
-    } catch (error) {
-        console.error('Ошибка загрузки:', error);
     }
 };
 
