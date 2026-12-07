@@ -91,10 +91,9 @@ const fetchInitialTask = async () => {
         tasks.push({ text: `Задача с сервера: ${data.title}`, completed: false });
     } catch (error) {
         console.log('Сервер не ответил, включаем локальный режим');
-        // Если fetch упал (из-за CORS или нет интернета), добавляем задачу вручную
+        // Если fetch упал, добавляем задачу вручную
         tasks.push({ text: "Задача с сервера (локальный режим)", completed: false });
     } finally {
-        // Этот блок выполнится В ЛЮБОМ СЛУЧАЕ (и если успех, и если ошибка)
         saveTasks();
         renderTasks();
     }
@@ -104,7 +103,7 @@ const fetchInitialTask = async () => {
 taskForm.addEventListener('submit', addTask);
 loadTasks();
 renderTasks();
-// Если задач нет (первый запуск), подгружаем с сервера
+// Если задач нет, подгружаем с сервера
 if (tasks.length === 0) {
     fetchInitialTask();
 }
