@@ -1,4 +1,4 @@
-// 1. Состояние приложения
+// Состояние приложения
 let tasks = [];
 
 // DOM-элементы
@@ -6,7 +6,7 @@ const taskForm = document.getElementById('task-form');
 const taskInput = document.getElementById('task-input');
 const taskList = document.getElementById('task-list');
 
-// 2. Функции для работы с LocalStorage
+// Функции для работы с LocalStorage
 const saveTasks = () => {
     localStorage.setItem('myTasks', JSON.stringify(tasks));
 };
@@ -18,7 +18,7 @@ const loadTasks = () => {
     }
 };
 
-// 3. Функция отрисовки (взаимодействие с DOM)
+// Функция отрисовки 
 const renderTasks = () => {
     taskList.innerHTML = ''; // Очищаем список перед отрисовкой
 
@@ -26,7 +26,6 @@ const renderTasks = () => {
         const li = document.createElement('li');
         li.className = 'list-group-item d-flex justify-content-between align-items-center';
 
-        // Чекбокс для выполнения (Событие change)
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
         checkbox.className = 'form-check-input me-2';
@@ -46,7 +45,7 @@ const renderTasks = () => {
         leftDiv.appendChild(checkbox);
         leftDiv.appendChild(span);
 
-        // Кнопка удаления (Событие click)
+        // Кнопка удаления 
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'btn btn-danger btn-sm';
         deleteBtn.textContent = 'Удалить';
@@ -58,9 +57,9 @@ const renderTasks = () => {
     });
 };
 
-// 4. Обработчики событий
+//  Обработчики событий
 const addTask = (event) => {
-    event.preventDefault(); // Отменяем перезагрузку страницы
+    event.preventDefault(); 
     const text = taskInput.value.trim();
     if (text) {
         tasks.push({ text: text, completed: false });
@@ -82,7 +81,7 @@ const toggleTask = (index) => {
     renderTasks();
 };
 
-// 5. Асинхронность (fetch)
+// Асинхронность 
 const fetchInitialTask = async () => {
     try {
         const response = await fetch('https://jsonplaceholder.typicode.com/todos/1');
