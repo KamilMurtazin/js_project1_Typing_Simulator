@@ -1,108 +1,128 @@
-// Состояние приложения
-let tasks = [];
+// ==== Элементы DOM ====
+const textContainer = document.getElementById('text-container');
+const userInput = document.getElementById('user-input');
+const restartBtn = document.getElementById('restart-btn');
+const timerDisplay = document.getElementById('timer');
+const speedDisplay = document.getElementById('speed');
+const bestScoreDisplay = document.getElementById('best-score');
 
-// DOM-элементы
-const taskForm = document.getElementById('task-form');
-const taskInput = document.getElementById('task-input');
-const taskList = document.getElementById('task-list');
+// ==== Состояние ====
+let targetText = '';
+let startTime = null;
+let timerInterval = null;
+let isStarted = false;
 
-// Функции для работы с LocalStorage
-const saveTasks = () => {
-    localStorage.setItem('myTasks', JSON.stringify(tasks));
+// ==== 1. LocalStorage (Рекорд) ====
+const loadBestScore = () => {
+    const saved = localStorage.getItem('typingBestScore');
+    if (saved) bestScoreDisplay.textContent = saved;
 };
+loadBestScore();
 
-const loadTasks = () => {
-    const saved = localStorage.getItem('myTasks');
-    if (saved) {
-        tasks = JSON.parse(saved);
+// ==== 2. Асинхронность (Fetch текста) ====
+const fetchText = async () => {
+    try {
+        const response = await fetch('https://fish-text.ru/get?format=json&number=3&type=sentence');
+        const data = await response.json();
+
+        const words = data.text.split(' ');
+        const limitedText = words.slice(0, 20).join(' ');
+
+        return limitedText;
+
+    } catch (error) {
+        console.warn('Сервер недоступен, используем запасной текст');
+        return "Программирование — это искусство создавать сложные вещи простыми словами. Практика делает мастера.";
     }
 };
 
-// Функция отрисовки 
-const renderTasks = () => {
-    taskList.innerHTML = ''; // Очищаем список перед отрисовкой
+// ==== 3. Инициализация игры ====
+const initGame = async () => {
+    clearInterval(timerInterval);
+    isStarted = false;
+    startTime = null;
+    timerDisplay.textContent = '0';
+    speedDisplay.textContent = '0';
+    userInput.value = '';
+    userInput.disabled = true;
+    textContainer.innerHTML = '<span class="text-muted">Загрузка...</span>';
 
-    tasks.forEach((task, index) => {
-        const li = document.createElement('li');
-        li.className = 'list-group-item d-flex justify-content-between align-items-center';
+    targetText = await fetchText();
 
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.className = 'form-check-input me-2';
-        checkbox.checked = task.completed;
-        checkbox.addEventListener('change', () => toggleTask(index));
+    renderText('');
+    userInput.disabled = false;
+    userInput.focus();
+};
 
-        // Текст задачи
+// Отрисовка текста с подсветкой
+const renderText = (typedText) => {
+    textContainer.innerHTML = '';
+    targetText.split('').forEach((char, index) => {
         const span = document.createElement('span');
-        span.textContent = task.text;
-        if (task.completed) {
-            span.style.textDecoration = 'line-through';
+        span.textContent = char;
+
+        if (index < typedText.length) {
+            if (typedText[index] === char) {
+                span.className = 'correct';
+            } else {
+                span.className = 'incorrect';
+            }
+        } else if (index === typedText.length) {
+            span.className = 'current';
         }
 
-        // Контейнер для текста и чекбокса
-        const leftDiv = document.createElement('div');
-        leftDiv.className = 'd-flex align-items-center';
-        leftDiv.appendChild(checkbox);
-        leftDiv.appendChild(span);
-
-        // Кнопка удаления 
-        const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'btn btn-danger btn-sm';
-        deleteBtn.textContent = 'Удалить';
-        deleteBtn.addEventListener('click', () => deleteTask(index));
-
-        li.appendChild(leftDiv);
-        li.appendChild(deleteBtn);
-        taskList.appendChild(li);
+        textContainer.appendChild(span);
     });
 };
 
-//  Обработчики событий
-const addTask = (event) => {
-    event.preventDefault(); 
-    const text = taskInput.value.trim();
-    if (text) {
-        tasks.push({ text: text, completed: false });
-        taskInput.value = '';
-        saveTasks();
-        renderTasks();
+// ==== 4. Логика ввода (Events) ====
+userInput.addEventListener('input', (event) => {
+    const typedText = event.target.value;
+
+    // Запуск таймера
+    if (!isStarted && typedText.length > 0) {
+        isStarted = true;
+        startTime = Date.now();
+        timerInterval = setInterval(() => {
+            const timePassed = Math.floor((Date.now() - startTime) / 1000);
+            timerDisplay.textContent = timePassed;
+
+            const words = typedText.trim().split(/\s+/).length;
+            const minutes = timePassed / 60;
+            if (minutes > 0) {
+                speedDisplay.textContent = Math.round(words / minutes);
+            }
+        }, 1000);
     }
-};
 
-const deleteTask = (index) => {
-    tasks.splice(index, 1);
-    saveTasks();
-    renderTasks();
-};
+    // Обновляем подсветку
+    renderText(typedText);
 
-const toggleTask = (index) => {
-    tasks[index].completed = !tasks[index].completed;
-    saveTasks();
-    renderTasks();
-};
+    // Проверка на завершение
+    if (typedText === targetText) {
+        clearInterval(timerInterval);
+        userInput.disabled = true;
 
-// Асинхронность 
-const fetchInitialTask = async () => {
-    try {
-        const response = await fetch('https://jsonplaceholder.typicode.com/todos/1');
-        const data = await response.json();
+        const timePassed = Math.floor((Date.now() - startTime) / 1000);
+        const words = targetText.trim().split(/\s+/).length;
+        const finalSpeed = Math.round(words / (timePassed / 60));
 
-        tasks.push({ text: `Задача с сервера: ${data.title}`, completed: false });
-    } catch (error) {
-        console.log('Сервер не ответил, включаем локальный режим');
-        // Если fetch упал, добавляем задачу вручную
-        tasks.push({ text: "Задача с сервера (локальный режим)", completed: false });
-    } finally {
-        saveTasks();
-        renderTasks();
+        speedDisplay.textContent = finalSpeed;
+
+        // Сохраняем рекорд
+        const bestScore = Number(localStorage.getItem('typingBestScore') || 0);
+        if (finalSpeed > bestScore) {
+            localStorage.setItem('typingBestScore', finalSpeed);
+            bestScoreDisplay.textContent = finalSpeed;
+            alert(`Новый рекорд! ${finalSpeed} слов/мин!`);
+        } else {
+            alert(`Готово! Твоя скорость: ${finalSpeed} слов/мин.`);
+        }
     }
-};
+});
 
-// Инициализация при загрузке
-taskForm.addEventListener('submit', addTask);
-loadTasks();
-renderTasks();
-// Если задач нет, подгружаем с сервера
-if (tasks.length === 0) {
-    fetchInitialTask();
-}
+// Кнопка перезапуска
+restartBtn.addEventListener('click', initGame);
+
+// Запуск при загрузке
+initGame();

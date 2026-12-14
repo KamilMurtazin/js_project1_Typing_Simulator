@@ -2,20 +2,36 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Мой Todo-List</title>
+    <title>Typing Trainer</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-light">
-<div class="container mt-5" style="max-width: 600px;">
-    <h1 class="text-center mb-4">Список задач</h1>
+<body>
+<div class="container">
 
-    <form id="task-form" class="d-flex mb-4">
-        <input type="text" id="task-input" class="form-control me-2" placeholder="Новая задача..." required>
-        <button type="submit" class="btn btn-primary">Добавить</button>
-    </form>
+    <div class="top-bar">
+        <h1>Typing Trainer ⌨️</h1>
+        <div class="badge">Рекорд: <span id="best-score">0</span> слов/мин</div>
+    </div>
 
-    <ul id="task-list" class="list-group">
-    </ul>
+    <div class="card">
+        <div class="card-body">
+            <div id="text-container" class="text-to-type">
+                <span class="text-muted">Загрузка текста...</span>
+            </div>
+
+            <textarea id="user-input" class="form-control" rows="3" placeholder="Начните печатать здесь..." disabled></textarea>
+
+            <div class="stats-bar">
+                <button id="restart-btn" class="btn btn-primary">Начать заново</button>
+                <div class="stats">
+                    <span><strong>Время:</strong> <span id="timer">0</span> сек</span>
+                    <span><strong>Скорость:</strong> <span id="speed">0</span> слов/мин</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 <script src="script.js"></script>
 </body>

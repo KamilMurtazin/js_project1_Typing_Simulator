@@ -1,0 +1,156 @@
+body {
+    background-color: #f4f7f6;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #2c3e50;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* Главный контейнер */
+.container {
+    width: 100%;
+    max-width: 850px;
+    padding: 15px;
+    max-height: 95vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-shrink: 0;
+}
+
+h1 {
+    font-weight: 800;
+    font-size: 1.8rem;
+    margin: 0;
+    color: #1a252f;
+    letter-spacing: -0.5px;
+}
+
+.badge {
+    background: #e8f5e9 !important;
+    color: #2e7d32 !important;
+    font-size: 0.95rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    border: 1px solid #c8e6c9;
+}
+
+/* Карточка тренажера */
+.card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.card-body {
+    padding: 25px 30px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* Блок с текстом */
+.text-to-type {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    font-family: 'Consolas', 'Courier New', monospace;
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+    margin-bottom: 15px;
+    user-select: none;
+    overflow-y: auto;
+    flex-shrink: 1;
+}
+
+/* Подсветка правильных символов */
+.text-to-type span.correct {
+    color: #2e7d32;
+}
+
+/* Подсветка ошибок */
+.text-to-type span.incorrect {
+    color: #d32f2f;
+    background-color: #ffebee;
+    border-radius: 2px;
+}
+
+/* Подсветка текущего символа */
+.text-to-type span.current {
+    background-color: #e3f2fd;
+    border-bottom: 2px solid #1976d2;
+    border-radius: 2px;
+}
+
+#user-input {
+    font-size: 1.1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 12px 15px;
+    transition: all 0.2s;
+    resize: none;
+    font-family: 'Consolas', 'Courier New', monospace;
+    height: 80px;
+    flex-shrink: 0;
+}
+
+#user-input:focus {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.1);
+    outline: none;
+}
+
+.stats-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #e9ecef;
+    flex-shrink: 0;
+}
+
+.stats {
+    font-size: 1rem;
+    color: #6c757d;
+    display: flex;
+    gap: 15px;
+}
+
+.stats span strong {
+    color: #1a252f;
+}
+
+.btn-primary {
+    background-color: #1976d2;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #1565c0;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+}
